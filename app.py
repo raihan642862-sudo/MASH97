@@ -2897,7 +2897,7 @@ async def api_teams(request):
             in_guild = (gid in member_glory_map) or (auid in member_glory_map)
             mg = int(member_glory_map.get(gid) or member_glory_map.get(auid) or 0)
             img = int(init_member_glory_map.get(gid) or init_member_glory_map.get(auid) or 0)
-            mg_gain = max(0, mg - img) if img > 0 else mg
+            mg_gain = max(0, mg - img) if in_guild else 0
             group_member_glory += mg
             group_member_gained += mg_gain
             if not paused and any(k in st for k in ("ONLINE", "IN_MATCH", "SEARCHING", "IN_TEAM", "JOINING", "CONNECTING")):
@@ -3514,7 +3514,7 @@ async def fetch_clan_info_live(clan_id: str, region: str = "BD", force: bool = F
         ch["member_glory"] = member_glory_map
         init_mg = ch.setdefault("initial_member_glory", {})
         for muid, mval in member_glory_map.items():
-            if muid not in init_mg or (mval > 0 and init_mg.get(muid, 0) == 0):
+            if muid not in init_mg:
                 init_mg[muid] = int(mval)
     hist[cid] = ch
     _save_clan_history(hist)

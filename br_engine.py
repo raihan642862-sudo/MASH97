@@ -4516,7 +4516,11 @@ async def run_account_worker(ad, label, group_id=None, clan_id=None):
                 except Exception:
                     pass
 
+BAN_CONFIRM_TRIES = 4
+
 async def account_loop_guest(uid, password, region_override=None, clan_override=None, group_id=None):
+    ban_strikes = 0
+    fail_streak = 0
     while True:
         try:
             print_info(f'[LOGIN] Guest {uid}...')
@@ -4526,20 +4530,36 @@ async def account_loop_guest(uid, password, region_override=None, clan_override=
                 pass
             ad = await process_account_uid_pass(uid, password, region_hint=region_override)
             if ad == bytes([_x ^ 83 for _x in [17, 18, 29, 29, 22, 23]]).decode('utf-8'):
-                print_error(f'[BANNED] Account {uid} permanently banned — stopping worker')
+                ban_strikes += 1
+                if ban_strikes < BAN_CONFIRM_TRIES:
+                    # A single 403 / keyword can come from server overload or rate limiting.
+                    # Only stop the bot after several independent confirmations spread over time.
+                    _wait = min(300, 60 * ban_strikes)
+                    print_warning(f'[LOGIN] {uid} ban signal {ban_strikes}/{BAN_CONFIRM_TRIES} - verifying again in {_wait}s (not stopped)')
+                    try:
+                        bot_state.update_status(str(uid), 'COOLDOWN')
+                    except Exception:
+                        pass
+                    await asyncio.sleep(_wait)
+                    continue
+                print_error(f'[BANNED] Account {uid} permanently banned after {BAN_CONFIRM_TRIES} confirmations — stopping worker')
                 try:
                     bot_state.update_status(str(uid), bytes([_x ^ 83 for _x in [22, 1, 1, 28, 1]]).decode('utf-8'))
                 except Exception:
                     pass
                 break
             if not ad:
-                print_error(f'Login failed {uid}, retry 2s')
+                fail_streak += 1
+                _retry = min(30, 2 * fail_streak)
+                print_error(f'Login failed {uid}, retry {_retry}s')
                 try:
                     bot_state.update_status(str(uid), bytes([_x ^ 83 for _x in [22, 1, 1, 28, 1]]).decode('utf-8'))
                 except Exception:
                     pass
-                await asyncio.sleep(2)
+                await asyncio.sleep(_retry)
                 continue
+            ban_strikes = 0
+            fail_streak = 0
             if region_override:
                 ad['region'] = region_override
             if ad.get(bytes([_x ^ 83 for _x in [50, 48, 48, 60, 38, 61, 39, 12, 58, 55]]).decode('utf-8')):
