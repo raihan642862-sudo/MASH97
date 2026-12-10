@@ -390,6 +390,8 @@ form .btn#submit-btn,#submit-btn,.btn-restart,.btn-squad,.btn#submit-btn{
 .bb-ic{background:#dc2626!important;color:#fff!important}
 .buy-banner,.pro-badge{border-color:rgba(220,38,38,.45)!important}
 .live-pill{background:rgba(220,38,38,.12)!important;border-color:rgba(220,38,38,.4)!important;color:#f87171!important}
+.gc-restart-full{width:100%;height:46px;margin-top:12px;border-radius:12px;background:#2563eb;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer}
+.gc-restart-full:hover{background:#3b82f6}
 </style>
 </head>
 <body>
@@ -1331,12 +1333,12 @@ function renderGuildCard(team, accs, logs, statsData){
         ${botChipsHtml ? `<div class="gc-bots-row">${botChipsHtml}</div>` : ""}
         ${latestMsg ? `<div class="gc-feed-line"><i></i><span>${esc(latestMsg)}</span></div>` : ""}
         <div class="gc-bar-actions">
-            <button type="button" class="gc-pill-btn accent" onclick="restartGuild('${sqKey}')"><i class="fa-solid fa-rotate"></i>Restart</button>
             <button type="button" class="gc-pill-btn" onclick="togglePauseGuild('${sqKey}')"><i class="fa-solid ${isPaused ? "fa-play" : "fa-pause"}"></i>${isPaused ? "Resume" : "Pause"}</button>
             <button type="button" class="gc-pill-btn" onclick="showGuildDetails('${sqKey}')"><i class="fa-solid fa-sliders"></i>Details</button>
             <button type="button" class="gc-pill-btn emerald" onclick="showSquadInfo('${sqKey}','${escAttr(clanId)}')"><i class="fa-solid fa-id-card"></i>Squad</button>
             <button type="button" class="gc-pill-btn del-ic" title="Delete Squad" onclick="deleteGuild('${sqKey}')"><i class="fa-solid fa-trash"></i></button>
         </div>
+        <button type="button" class="gc-restart-full" onclick="restartGuild('${sqKey}')"><i class="fa-solid fa-rotate"></i>Restart Squad</button>
     </div>`;
 }
 
